@@ -389,24 +389,36 @@ fn prepare(paths: &Paths, store: &ConfigStore, job: &Job) -> Result<Prepared> {
     }
 }
 fn missing_sound_pack_message(name: &str) -> String {
-    const MAX_LEN: usize = 512;
-    const SUFFIX: &str = "' not found. Run 'klicky list' to see available sound packs.";
+    const MAX_BYTES: usize = 512;
+    const MAX_CHARS: usize = 180;
+    const ELLIPSIS: &str = "...";
 
     let prefix = "Sound pack '";
-    let available = MAX_LEN - prefix.len() - SUFFIX.len() - 3;
+    let suffix = "' not found. Run 'klicky list' to see available sound packs.";
 
-    let mut end = name.len().min(available);
-    while !name.is_char_boundary(end) {
-        end -= 1;
+    let full_message = format!("{prefix}{name}{suffix}");
+
+    if full_message.len() <= MAX_BYTES && full_message.chars().count() <= MAX_CHARS {
+        return full_message;
     }
 
-    let display_name = if end < name.len() {
-        format!("{}...", &name[..end])
-    } else {
-        name.to_owned()
-    };
+    let max_name_bytes = MAX_BYTES - prefix.len() - suffix.len() - ELLIPSIS.len();
+    let max_name_chars =
+        MAX_CHARS - prefix.chars().count() - suffix.chars().count() - ELLIPSIS.chars().count();
 
-    format!("{prefix}{display_name}{SUFFIX}")
+    let mut end = 0;
+    let mut chars = 0;
+
+    for (index, ch) in name.char_indices() {
+        if chars >= max_name_chars || index + ch.len_utf8() > max_name_bytes {
+            break;
+        }
+
+        end = index + ch.len_utf8();
+        chars += 1;
+    }
+
+    format!("{prefix}{}{ELLIPSIS}{suffix}", &name[..end])
 }
 #[cfg(test)]
 mod tests {
