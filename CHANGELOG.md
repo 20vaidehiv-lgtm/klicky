@@ -17,7 +17,7 @@ The project follows [Semantic Versioning](https://semver.org/).
 - Add opt-in static Fish completions for Linux/macOS commands, with per-command flags and manual installation/removal instructions ([#366](https://github.com/Muneer320/klicky/issues/366)).
 
 ### Fixed
-- Show actionable errors when selecting missing sound packs, including a `klicky list` hint for long pack names.
+- Show actionable errors when selecting missing sound packs, including a `klicky list` hint for long pack names (fixes [#390](https://github.com/Muneer320/klicky/issues/390)).
 
 - Keep the website install hint in sync with the selected operating system, including direct links ([#370](https://github.com/Muneer320/klicky/issues/370)).
 
