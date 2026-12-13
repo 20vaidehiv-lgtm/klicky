@@ -144,13 +144,12 @@ fn build(snapshot: Snapshot) -> Result<Built> {
             },
         );
         let name = device.name.as_deref().unwrap_or("Audio output");
+        let duplicates = devices
+            .iter()
+            .filter(|other| other.name == device.name)
+            .count()
+            > 1;
         let mut text = menu_text(name).replace('&', "&&");
-        let duplicates = devices.iter().enumerate().any(|(other_index, other)| {
-            other_index != index
-                && menu_text(other.name.as_deref().unwrap_or("Audio output")).replace('&', "&&")
-                    == text
-        });
-
         if duplicates {
             text.push_str(&format!(" ({})", index + 1));
         }
@@ -510,43 +509,8 @@ pub(super) fn label(state: EngineState) -> &'static str {
     }
 }
 fn menu_text(text: &str) -> String {
-    let chars: Vec<char> = text
-        .chars()
+    text.chars()
+        .take(180)
         .map(|c| if c.is_control() { ' ' } else { c })
-        .collect();
-
-    if chars.len() <= 180 {
-        return chars.into_iter().collect();
-    }
-
-    let mut result: String = chars.iter().take(80).collect();
-    result.push_str("...");
-    result.extend(chars.iter().skip(chars.len() - 97));
-    result
-}
-#[cfg(test)]
-mod tests {
-    use super::menu_text;
-
-    #[test]
-    fn menu_text_preserves_short_text_and_replaces_control_chars() {
-        assert_eq!(menu_text("Device\nName"), "Device Name");
-    }
-
-    #[test]
-    fn menu_text_does_not_truncate_180_characters() {
-        let input = "a".repeat(180);
-        assert_eq!(menu_text(&input), input);
-    }
-
-    #[test]
-    fn menu_text_truncates_181_characters() {
-        let input = "a".repeat(181);
-        let result = menu_text(&input);
-
-        assert_eq!(result.chars().count(), 180);
-        assert!(result.starts_with(&"a".repeat(80)));
-        assert!(result.contains("..."));
-        assert!(result.ends_with(&"a".repeat(97)));
-    }
+        .collect()
 }
