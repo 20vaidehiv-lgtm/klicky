@@ -407,15 +407,12 @@ fn missing_sound_pack_message(name: &str) -> String {
         MAX_CHARS - prefix.chars().count() - suffix.chars().count() - ELLIPSIS.chars().count();
 
     let mut end = 0;
-    let mut chars = 0;
-
-    for (index, ch) in name.char_indices() {
+    for (chars, (index, ch)) in name.char_indices().enumerate() {
         if chars >= max_name_chars || index + ch.len_utf8() > max_name_bytes {
             break;
         }
 
         end = index + ch.len_utf8();
-        chars += 1;
     }
 
     format!("{prefix}{}{ELLIPSIS}{suffix}", &name[..end])
@@ -437,14 +434,17 @@ mod tests {
         let message = missing_sound_pack_message(&"a".repeat(1000));
 
         assert!(message.len() <= 512);
-        assert!(message.contains("Run 'klicky list'"));
+        assert!(message.chars().count() <= 180);
+        assert!(message.ends_with("' not found. Run 'klicky list' to see available sound packs."));
     }
 
     #[test]
     fn missing_pack_error_handles_multibyte_names() {
-        let message = missing_sound_pack_message(&"界".repeat(500));
-
-        assert!(message.len() <= 512);
-        assert!(message.contains("Run 'klicky list'"));
+        for name in ["界".repeat(500), "\u{1f3b9}".repeat(500)] {
+            let message = missing_sound_pack_message(&name);
+            assert!(message.len() <= 512);
+            assert!(message.chars().count() <= 180);
+            assert!(message.ends_with("' not found. Run 'klicky list' to see available sound packs."));
+        }
     }
 }
