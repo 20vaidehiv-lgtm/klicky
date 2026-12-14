@@ -444,7 +444,9 @@ mod tests {
             let message = missing_sound_pack_message(&name);
             assert!(message.len() <= 512);
             assert!(message.chars().count() <= 180);
-            assert!(message.ends_with("' not found. Run 'klicky list' to see available sound packs."));
+            assert!(
+                message.ends_with("' not found. Run 'klicky list' to see available sound packs.")
+            );
         }
     }
 }
